@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   const viewport = document.getElementById("viewport");
-  const stage = document.getElementById("panzoom-stage");
+  const wrapper = document.getElementById("image-wrapper");
   const mainImage = document.getElementById("main-image");
   const pins = document.querySelectorAll(".pin");
 
@@ -12,44 +12,72 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const debugMode = new URLSearchParams(window.location.search).get("debug") === "1";
 
-  // 1. Inicializar Panzoom una vez que la imagen haya cargado sus dimensiones reales
-  let panzoom;
-  function initPanzoom() {
-    if (panzoom) return;
-    panzoom = Panzoom(stage, {
-      maxScale: 6,
-      minScale: 0.8,
-      step: 0.35
-    });
+  // 1. Control nativo de Zoom y Paneo (0, 0 siempre es el centro exacto)
+  let scale = 1;
+  let panX = 0;
+  let panY = 0;
+  let isPanning = false;
+  let didDrag = false;
+  let startX = 0;
+  let startY = 0;
+
+  function applyTransform() {
+    wrapper.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    wrapper.style.setProperty("--zoom", scale);
   }
 
-  if (mainImage.complete) {
-    initPanzoom();
-  } else {
-    mainImage.addEventListener("load", initPanzoom);
+  function setZoom(newScale) {
+    scale = Math.max(0.8, Math.min(6, newScale));
+    if (scale === 1) {
+      panX = 0;
+      panY = 0;
+    }
+    applyTransform();
   }
 
-  // Zoom con la rueda del ratón
-  viewport.addEventListener("wheel", (event) => {
-    if (!panzoom) return;
-    event.preventDefault();
-    panzoom.zoomWithWheel(event);
+  // Rueda del ratón para hacer zoom
+  viewport.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.15 : 0.85;
+    setZoom(scale * factor);
   }, { passive: false });
 
-  // Botones +, − y ⟲
-  document.getElementById("zoom-in").addEventListener("click", () => panzoom?.zoomIn());
-  document.getElementById("zoom-out").addEventListener("click", () => panzoom?.zoomOut());
-  document.getElementById("zoom-reset").addEventListener("click", () => panzoom?.reset());
-
-  // 2. Actualizar escala de pines y evitar clics accidentales al arrastrar
-  let isDraggingMap = false;
-  stage.addEventListener("panzoomstart", () => { isDraggingMap = false; });
-  stage.addEventListener("panzoomchange", (e) => {
-    isDraggingMap = true;
-    stage.style.setProperty("--zoom", e.detail.scale);
+  // Arrastrar para mover la imagen (ratón o dedo)
+  viewport.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".pin")) return;
+    isPanning = true;
+    didDrag = false;
+    startX = e.clientX - panX;
+    startY = e.clientY - panY;
   });
 
-  // 3. Cargar texto y audio al pulsar cada pin
+  window.addEventListener("pointermove", (e) => {
+    if (!isPanning) return;
+    const nextX = e.clientX - startX;
+    const nextY = e.clientY - startY;
+    if (Math.hypot(nextX - panX, nextY - panY) > 3) {
+      didDrag = true;
+    }
+    panX = nextX;
+    panY = nextY;
+    applyTransform();
+  });
+
+  window.addEventListener("pointerup", () => {
+    isPanning = false;
+  });
+
+  // Botones +, − y ⟲
+  document.getElementById("zoom-in").addEventListener("click", () => setZoom(scale * 1.25));
+  document.getElementById("zoom-out").addEventListener("click", () => setZoom(scale * 0.8));
+  document.getElementById("zoom-reset").addEventListener("click", () => {
+    scale = 1;
+    panX = 0;
+    panY = 0;
+    applyTransform();
+  });
+
+  // 2. Cargar texto y audio al pulsar cada pin
   async function loadPart(partNumber) {
     pins.forEach((p) => p.classList.toggle("active", p.dataset.part === String(partNumber)));
 
@@ -74,12 +102,12 @@ document.addEventListener("DOMContentLoaded", () => {
   pins.forEach((pin) => {
     pin.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (isDraggingMap || debugMode) return;
+      if (didDrag || debugMode) return;
       loadPart(pin.dataset.part);
     });
   });
 
-  // 4. Auto-scroll del teleprompter sincronizado con el audio
+  // 3. Auto-scroll del teleprompter
   audioPlayer.addEventListener("timeupdate", () => {
     if (!audioPlayer.duration) return;
     const progress = audioPlayer.currentTime / audioPlayer.duration;
@@ -95,7 +123,7 @@ document.addEventListener("DOMContentLoaded", () => {
     pins.forEach((p) => p.classList.remove("active"));
   });
 
-  // 5. MODO EDITOR VISUAL (?debug=1): Arrastra los pines con el ratón y copia el HTML listo
+  // 4. Modo editor visual (?debug=1)
   if (debugMode) {
     document.body.classList.add("debug-mode");
     const toast = document.getElementById("coord-toast");
@@ -131,7 +159,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("copy-all-pins").addEventListener("click", () => {
       const htmlLines = Array.from(pins)
-        .map((p) => `        <button class="pin" data-part="${p.dataset.part}" style="top: ${p.style.top}; left: ${p.style.left};">${p.dataset.part}</button>`)
+        .map((p) => `      <button class="pin" data-part="${p.dataset.part}" style="top: ${p.style.top}; left: ${p.style.left};">${p.dataset.part}</button>`)
         .join("\n");
       navigator.clipboard?.writeText(htmlLines);
       alert("¡Copiado! Pega estas 8 líneas dentro de <div class=\"image-wrapper\"> en tu index.html.");

@@ -1,13 +1,10 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <link rel="stylesheet" href="style.css?v=2" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Proyecto Historia</title>
-  <link rel="stylesheet" href="style.css" />
-  <!-- Librería Panzoom para hacer zoom con rueda/pellizco y arrastrar la imagen -->
-  <script src="https://unpkg.com/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
 
@@ -21,23 +18,21 @@
     </div>
   </header>
 
-  <!-- Área principal donde se hace zoom y paneo -->
+  <!-- Área principal centrada con zoom y paneo nativos -->
   <main class="viewer-viewport" id="viewport">
-    <div class="panzoom-stage" id="panzoom-stage">
-      <div class="image-wrapper" id="image-wrapper">
-        <!-- CAMBIA 'mapa.jpg' POR EL NOMBRE DE TU IMAGEN -->
-        <img src="mapa.jpg" alt="Imagen histórica" id="main-image" draggable="false" />
+    <div class="image-wrapper" id="image-wrapper">
+      <!-- CAMBIA 'mapa.jpg' POR EL NOMBRE DE TU IMAGEN -->
+      <img src="mapa.jpg" alt="Imagen histórica" id="main-image" draggable="false" />
 
-        <!-- 8 Pines numerados -->
-        <button class="pin" data-part="1" style="top: 73.5%; left: 42.2%;">1</button>
-        <button class="pin" data-part="2" style="top: 52.4%; left: 40.6%;">2</button>
-        <button class="pin" data-part="3" style="top: 27.4%; left: 36.6%;">3</button>
-        <button class="pin" data-part="4" style="top: 34.0%; left: 56.3%;">4</button>
-        <button class="pin" data-part="5" style="top: 51.6%; left: 60.7%;">5</button>
-        <button class="pin" data-part="6" style="top: 49.5%; left: 24.1%;">6</button>
-        <button class="pin" data-part="7" style="top: 15.7%; left: 75.7%;">7</button>
-        <button class="pin" data-part="8" style="top: 42.5%; left: 82.6%;">8</button>
-      </div>
+      <!-- 8 Pines numerados -->
+      <button class="pin" data-part="1" style="top: 73.5%; left: 42.2%;">1</button>
+      <button class="pin" data-part="2" style="top: 52.4%; left: 40.6%;">2</button>
+      <button class="pin" data-part="3" style="top: 27.4%; left: 36.6%;">3</button>
+      <button class="pin" data-part="4" style="top: 34.0%; left: 56.3%;">4</button>
+      <button class="pin" data-part="5" style="top: 51.6%; left: 60.7%;">5</button>
+      <button class="pin" data-part="6" style="top: 49.5%; left: 24.1%;">6</button>
+      <button class="pin" data-part="7" style="top: 15.7%; left: 75.7%;">7</button>
+      <button class="pin" data-part="8" style="top: 42.5%; left: 82.6%;">8</button>
     </div>
   </main>
 
@@ -55,10 +50,9 @@
     <audio id="audio-player" controls preload="metadata"></audio>
   </section>
 
-  <!-- Cartel de ayuda para sacar coordenadas (se activa añadiendo ?debug=1 a la URL) -->
+  <!-- Cartel de ayuda para sacar coordenadas (?debug=1) -->
   <div class="coord-toast hidden" id="coord-toast"></div>
 
-  <script src="script.js"></script>
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>
