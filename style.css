@@ -1,151 +1,202 @@
-* {
+** {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
-  font-family: system-ui, -apple-system, sans-serif;
-  background-color: #0f1115;
-  color: #f0f2f5;
-  line-height: 1.7;
-}
-
-/* 3D Viewer */
-.viewer-container {
-  position: relative;
-  width: 100%;
-  height: 100vh;
-}
-
-model-viewer {
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle at center, #1e222b 0%, #0f1115 100%);
-}
-
-.hint {
-  position: absolute;
-  bottom: 20px;
-  width: 100%;
-  text-align: center;
-  font-size: 0.9rem;
-  color: #8b949e;
-  pointer-events: none;
-}
-
-/* Numbered 3D Pins */
-.hotspot {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 2px solid #ffffff;
-  background-color: #3b82f6;
-  color: white;
-  font-weight: bold;
-  font-size: 13px;
-  cursor: pointer;
-  box-shadow: 0 0 12px rgba(59, 130, 246, 0.8);
-  transition: transform 0.2s ease, background-color 0.2s ease;
-}
-
-.hotspot:hover, .hotspot.active {
-  transform: scale(1.25);
-  background-color: #ef4444;
-}
-
-/* Info Panel */
-#info-panel {
-  min-height: 90vh;
-  padding: 60px 20px;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background-color: #0f172a;
+  color: #f8fafc;
+  height: 100dvh;
   display: flex;
-  justify-content: center;
-  align-items: center;
-  background-color: #161920;
-  border-top: 1px solid #2a2f3a;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
 }
 
-.info-card {
-  max-width: 750px;
-  width: 100%;
-  background: #1e222b;
-  padding: 32px;
-  border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
-}
-
-.info-card.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.header-row {
+/* Barra superior */
+.top-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  padding: 0.65rem 1rem;
+  background: rgba(15, 23, 42, 0.92);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  z-index: 20;
 }
 
-#part-badge {
-  background: #3b82f6;
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 0.85rem;
+.top-bar h1 {
+  font-size: 1.05rem;
   font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
-#back-to-top {
-  background: transparent;
-  border: 1px solid #4b5563;
-  color: #d1d5db;
-  padding: 6px 12px;
+.zoom-controls {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.zoom-controls button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
   border-radius: 8px;
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 1.1rem;
+  font-weight: bold;
   cursor: pointer;
+  transition: background 0.15s;
 }
 
-#back-to-top:hover {
-  background: #2a2f3a;
+.zoom-controls button:hover {
+  background: #334155;
 }
 
-h2 {
-  font-size: 1.8rem;
-  margin-bottom: 16px;
-}
-
-audio {
+/* Contenedor de Zoom y Paneo */
+.viewer-viewport {
+  flex: 1;
   width: 100%;
-  margin-bottom: 20px;
-  border-radius: 8px;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: grab;
+  background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
 }
 
-/* Teleprompter Window */
-#info-text-container {
-  height: 260px; /* Height of the visible teleprompter box */
-  overflow-y: auto;
-  padding: 80px 16px; /* Top & bottom buffer so text starts/ends smoothly */
-  background: #14171d;
-  border-radius: 12px;
-  border: 1px solid #2a2f3a;
-  /* Soft fade effect on top and bottom edges */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+.viewer-viewport:active {
+  cursor: grabbing;
 }
 
-/* Hide default scrollbar for a cleaner teleprompter look */
-#info-text-container::-webkit-scrollbar {
+.panzoom-stage {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+
+#main-image {
+  max-width: 95vw;
+  max-height: 82dvh;
+  width: auto;
+  height: auto;
+  display: block;
+  border-radius: 6px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+/* Pines numerados */
+.pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  transition: transform 0.15s ease, background 0.15s ease;
+  z-index: 10;
+}
+
+.pin:hover {
+  background: #1d4ed8;
+  transform: translate(-50%, -50%) scale(1.15);
+}
+
+.pin.active {
+  background: #f59e0b;
+  color: #0f172a;
+  border-color: #fef3c7;
+  transform: translate(-50%, -50%) scale(1.2);
+}
+
+/* Tarjeta del Teleprompter */
+.teleprompter-card {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 540px);
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.teleprompter-card.hidden {
   display: none;
 }
 
-#info-text {
-  font-size: 1.25rem;
-  color: #f3f4f6;
-  white-space: pre-line;
-  text-align: center;
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  color: #38bdf8;
+  font-size: 0.95rem;
+}
+
+#close-card {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0 0.25rem;
+}
+
+#close-card:hover {
+  color: #ffffff;
+}
+
+.teleprompter-text {
+  max-height: 115px;
+  overflow-y: auto;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: #e2e8f0;
+  padding-right: 0.35rem;
+  user-select: text;
+}
+
+#audio-player {
+  width: 100%;
+  height: 36px;
+}
+
+/* Cartel de ayuda de coordenadas (?debug=1) */
+.coord-toast {
+  position: fixed;
+  top: 3.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #10b981;
+  color: #064e3b;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  z-index: 40;
+}
+
+.coord-toast.hidden {
+  display: none;
 }

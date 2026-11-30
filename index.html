@@ -1,66 +1,58 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>3D Photoscan Project</title>
-  <!-- Cargar la biblioteca Google's Model Viewer -->
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
-  <style>
-    body { font-family: sans-serif; margin: 0; background: #111; color: white; }
-    model-viewer { width: 100%; height: 80vh; background-color: #222; }
-    .hotspot {
-      background: #ff4757; border-radius: 50%; border: 2px solid white;
-      width: 20px; height: 20px; cursor: pointer;
-    }
-    #info-panel { padding: 40px; min-height: 50vh; background: #1e1e1e; }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Proyecto Historia</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Librería Panzoom para hacer zoom con rueda/pellizco y arrastrar la imagen -->
+  <script src="https://unpkg.com/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
 </head>
 <body>
 
-  <!-- 3D Viewer: Maneja mouse y toque automáticamente -->
-  <model-viewer id="viewer" src="1TMHistModelPH.glb" camera-controls touch-action="pan-y" alt="3D Photoscan">
-    
-    <!-- Clickable Hotspot on the 3D model -->
-    <button class="hotspot" slot="hotspot-1" 
-            data-position="0.1m 0.5m 0.2m" 
-            data-normal="0m 1m 0m"
-            data-title="Part 1: The Top Section"
-            data-text="Here is the detailed historical or scientific info about this specific part..."
-            data-audio="part1-audio.mp3">
-    </button>
+  <!-- Barra superior con controles de zoom -->
+  <header class="top-bar">
+    <h1>Proyecto Historia</h1>
+    <div class="zoom-controls">
+      <button id="zoom-in" title="Acercar">+</button>
+      <button id="zoom-out" title="Alejar">−</button>
+      <button id="zoom-reset" title="Restablecer vista">⟲</button>
+    </div>
+  </header>
 
-  </model-viewer>
+  <!-- Área principal donde se hace zoom y paneo -->
+  <main class="viewer-viewport" id="viewport">
+    <div class="panzoom-stage" id="panzoom-stage">
+      <!-- CAMBIA 'mapa.jpg' POR EL NOMBRE DE TU IMAGEN -->
+      <img src="mapa.jpg" alt="Imagen histórica" id="main-image" draggable="false" />
 
-  <!-- Seccion Info y Audio -->
-  <div id="info-panel">
-    <h2 id="info-title">Click a point on the 3D model to learn more</h2>
-    <p id="info-text"></p>
-    <audio id="audio-player" controls></audio>
-  </div>
+      <!-- 6 Pines numerados (ajusta top y left según tu imagen) -->
+      <button class="pin" data-part="1" style="top: 22%; left: 28%;">1</button>
+      <button class="pin" data-part="2" style="top: 35%; left: 55%;">2</button>
+      <button class="pin" data-part="3" style="top: 48%; left: 72%;">3</button>
+      <button class="pin" data-part="4" style="top: 64%; left: 32%;">4</button>
+      <button class="pin" data-part="5" style="top: 72%; left: 60%;">5</button>
+      <button class="pin" data-part="6" style="top: 28%; left: 80%;">6</button>
+    </div>
+  </main>
 
-  <script>
-    const hotspots = document.querySelectorAll('.hotspot');
-    const infoPanel = document.getElementById('info-panel');
-    const infoTitle = document.getElementById('info-title');
-    const infoText = document.getElementById('info-text');
-    const audioPlayer = document.getElementById('audio-player');
+  <!-- Tarjeta flotante del Teleprompter y Audio -->
+  <section class="teleprompter-card hidden" id="teleprompter-card">
+    <div class="card-header">
+      <span id="part-title">Parte 1</span>
+      <button id="close-card" title="Cerrar">✕</button>
+    </div>
 
-    hotspots.forEach(spot => {
-      spot.addEventListener('click', () => {
-        // 1. Update text
-        infoTitle.textContent = spot.dataset.title;
-        infoText.textContent = spot.dataset.text;
+    <div class="teleprompter-text" id="teleprompter-text">
+      Selecciona un punto numerado en la imagen para comenzar...
+    </div>
 
-        // 2. Load and play audio
-        audioPlayer.src = spot.dataset.audio;
-        audioPlayer.play();
+    <audio id="audio-player" controls preload="metadata"></audio>
+  </section>
 
-        // 3. Smoothly scroll down to the info panel
-        infoPanel.scrollIntoView({ behavior: 'smooth' });
-      });
-    });
-  </script>
+  <!-- Cartel de ayuda para sacar coordenadas (se activa añadiendo ?debug=1 a la URL) -->
+  <div class="coord-toast hidden" id="coord-toast"></div>
 
+  <script src="script.js"></script>
 </body>
 </html>
