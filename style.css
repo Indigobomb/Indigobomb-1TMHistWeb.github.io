@@ -55,14 +55,13 @@ body {
   background: #334155;
 }
 
-/* Contenedor de Zoom y Paneo perfectamente centrado */
+/* Contenedor de Zoom y Paneo */
 .viewer-viewport {
   position: relative;
   flex: 1;
   width: 100%;
+  height: 100%;
   overflow: hidden;
-  display: grid;
-  place-items: center;
   touch-action: none;
   cursor: grab;
   background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
@@ -72,11 +71,19 @@ body {
   cursor: grabbing;
 }
 
+/* Ocupa el 100% del visor para que Panzoom mantenga la imagen centrada */
 .panzoom-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Ajusta exactamente al tamaño de la imagen para que los % de los pines sean exactos */
+.image-wrapper {
   position: relative;
-  display: block;
-  width: fit-content;
-  height: fit-content;
+  display: inline-block;
   line-height: 0;
 }
 

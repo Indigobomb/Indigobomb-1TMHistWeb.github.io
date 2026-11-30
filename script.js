@@ -12,23 +12,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const debugMode = new URLSearchParams(window.location.search).get("debug") === "1";
 
-  // 1. Inicializar Panzoom sin 'contain: outside' para que la imagen quede centrada
-  const panzoom = Panzoom(stage, {
-    maxScale: 6,
-    minScale: 0.8,
-    step: 0.35
-  });
+  // 1. Inicializar Panzoom una vez que la imagen haya cargado sus dimensiones reales
+  let panzoom;
+  function initPanzoom() {
+    if (panzoom) return;
+    panzoom = Panzoom(stage, {
+      maxScale: 6,
+      minScale: 0.8,
+      step: 0.35
+    });
+  }
+
+  if (mainImage.complete) {
+    initPanzoom();
+  } else {
+    mainImage.addEventListener("load", initPanzoom);
+  }
 
   // Zoom con la rueda del ratón
   viewport.addEventListener("wheel", (event) => {
+    if (!panzoom) return;
     event.preventDefault();
     panzoom.zoomWithWheel(event);
   }, { passive: false });
 
   // Botones +, − y ⟲
-  document.getElementById("zoom-in").addEventListener("click", () => panzoom.zoomIn());
-  document.getElementById("zoom-out").addEventListener("click", () => panzoom.zoomOut());
-  document.getElementById("zoom-reset").addEventListener("click", () => panzoom.reset());
+  document.getElementById("zoom-in").addEventListener("click", () => panzoom?.zoomIn());
+  document.getElementById("zoom-out").addEventListener("click", () => panzoom?.zoomOut());
+  document.getElementById("zoom-reset").addEventListener("click", () => panzoom?.reset());
 
   // 2. Actualizar escala de pines y evitar clics accidentales al arrastrar
   let isDraggingMap = false;
@@ -68,7 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 4. Auto-scroll del teleprompter
+  // 4. Auto-scroll del teleprompter sincronizado con el audio
   audioPlayer.addEventListener("timeupdate", () => {
     if (!audioPlayer.duration) return;
     const progress = audioPlayer.currentTime / audioPlayer.duration;
@@ -120,10 +131,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("copy-all-pins").addEventListener("click", () => {
       const htmlLines = Array.from(pins)
-        .map((p) => `      <button class="pin" data-part="${p.dataset.part}" style="top: ${p.style.top}; left: ${p.style.left};">${p.dataset.part}</button>`)
+        .map((p) => `        <button class="pin" data-part="${p.dataset.part}" style="top: ${p.style.top}; left: ${p.style.left};">${p.dataset.part}</button>`)
         .join("\n");
       navigator.clipboard?.writeText(htmlLines);
-      alert("¡Copiado! Pega estas 8 líneas dentro de <div class=\"panzoom-stage\"> en tu index.html.");
+      alert("¡Copiado! Pega estas 8 líneas dentro de <div class=\"image-wrapper\"> en tu index.html.");
     });
   }
 });
